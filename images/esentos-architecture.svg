@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="820" viewBox="0 0 1280 820" role="img" aria-labelledby="title desc">
+  <title id="title">ESentOS System Architecture</title>
+  <desc id="desc">Enterprise internal Agent OS architecture with internal channels, identity, policy, runtime, knowledge, tools, approval, audit, and internal infrastructure.</desc>
+  <defs>
+    <filter id="glow-blue" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glow-orange" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#57C7E3"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#A855F7"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#EC4899"/>
+    </marker>
+    <style>
+      .mono{font-family:"Cascadia Code","JetBrains Mono",Consolas,monospace}
+      .sans{font-family:Inter,"Segoe UI",Arial,sans-serif}
+      .title{fill:#57C7E3;font-size:17px;font-weight:800;letter-spacing:2.8px}
+      .sub{fill:#728292;font-size:10px}
+      .small{fill:#8C9AAA;font-size:11px}
+      .tiny{fill:#64748B;font-size:9px}
+      .box-text{fill:#EAF7FB;font-size:12px;font-weight:700}
+      .layer-title{font-size:12px;font-weight:800}
+      .main-box{fill:#050A0E;stroke:#57C7E3;stroke-width:2.2}
+      .external{fill:#080D12;stroke:#334155;stroke-width:1.5;stroke-dasharray:6 5}
+      .panel{fill:#0A1218;stroke-width:1.7}
+      .dashed{fill:#101B24;stroke-width:1.4;stroke-dasharray:4 3}
+      .blue{stroke:#57C7E3}.purple{stroke:#A855F7}.pink{stroke:#EC4899}.green{stroke:#22C55E}.amber{stroke:#F59E0B}
+      .blue-fill{fill:#0B2430}.purple-fill{fill:#211133}.pink-fill{fill:#251024}.green-fill{fill:#082417}.amber-fill{fill:#241507}
+      .flow-blue{fill:none;stroke:#57C7E3;stroke-width:1.5;stroke-dasharray:6 5;marker-end:url(#arrow-blue)}
+      .flow-purple{fill:none;stroke:#A855F7;stroke-width:1.5;stroke-dasharray:6 5;marker-end:url(#arrow-purple)}
+      .flow-pink{fill:none;stroke:#EC4899;stroke-width:1.5;stroke-dasharray:6 5;marker-end:url(#arrow-pink)}
+      .flow-core{fill:none;stroke:#57C7E3;stroke-width:1.5;marker-end:url(#arrow-blue);opacity:.75}
+    </style>
+  </defs>
+
+  <rect width="1280" height="820" rx="16" fill="#020407"/>
+  <text class="mono title" x="640" y="42" text-anchor="middle">ESentOS - Enterprise Agent OS Architecture</text>
+
+  <rect class="main-box" x="355" y="70" width="570" height="628" rx="12" filter="url(#glow-blue)"/>
+  <text class="mono" x="640" y="100" fill="#57C7E3" font-size="15" font-weight="800" text-anchor="middle">ESentOS</text>
+  <text class="mono sub" x="640" y="120" text-anchor="middle">Spring Boot 3.x + JDK 21 + Modular Monolith + Offline-first</text>
+
+  <g transform="translate(375 145)">
+    <rect class="panel blue-fill blue" width="530" height="78" rx="8"/>
+    <text class="mono layer-title" x="18" y="22" fill="#57C7E3">Channel / Ingress Layer</text>
+    <g transform="translate(20 34)">
+      <rect class="dashed blue-fill blue" width="145" height="30" rx="5"/>
+      <text class="mono box-text" x="72.5" y="20" text-anchor="middle">Internal IM</text>
+    </g>
+    <g transform="translate(192 34)">
+      <rect class="dashed blue-fill blue" width="145" height="30" rx="5"/>
+      <text class="mono box-text" x="72.5" y="20" text-anchor="middle">Enterprise Mail</text>
+    </g>
+    <g transform="translate(364 34)">
+      <rect class="dashed blue-fill blue" width="145" height="30" rx="5"/>
+      <text class="mono box-text" x="72.5" y="20" text-anchor="middle">Business API / CLI</text>
+    </g>
+  </g>
+
+  <g transform="translate(375 250)">
+    <rect class="panel pink-fill pink" width="530" height="72" rx="8"/>
+    <text class="mono layer-title" x="18" y="22" fill="#EC4899">Agent Layer - versioned Agent + Skill + Profile</text>
+    <g transform="translate(20 36)">
+      <rect class="panel pink-fill pink" width="230" height="26" rx="5"/>
+      <text class="mono box-text" x="115" y="18" text-anchor="middle">AgentDefinition / SkillVersion</text>
+    </g>
+    <g transform="translate(280 36)">
+      <rect class="panel pink-fill pink" width="230" height="26" rx="5"/>
+      <text class="mono box-text" x="115" y="18" text-anchor="middle">ProfileVersion / Limits</text>
+    </g>
+  </g>
+
+  <g transform="translate(375 350)">
+    <rect class="panel amber-fill amber" width="530" height="88" rx="8"/>
+    <text class="mono layer-title" x="18" y="22" fill="#F59E0B">Governed Runtime Layer</text>
+    <g transform="translate(20 36)">
+      <rect class="panel amber-fill amber" width="150" height="38" rx="5"/>
+      <text class="mono box-text" x="75" y="17" text-anchor="middle">Context Builder</text>
+      <text class="mono tiny" x="75" y="31" text-anchor="middle">identity + memory</text>
+    </g>
+    <g transform="translate(190 36)">
+      <rect class="panel amber-fill amber" width="150" height="38" rx="5"/>
+      <text class="mono box-text" x="75" y="17" text-anchor="middle">ReAct Runtime</text>
+      <text class="mono tiny" x="75" y="31" text-anchor="middle">bounded loop</text>
+    </g>
+    <g transform="translate(360 36)">
+      <rect class="panel amber-fill amber" width="150" height="38" rx="5"/>
+      <text class="mono box-text" x="75" y="17" text-anchor="middle">Tool Gateway</text>
+      <text class="mono tiny" x="75" y="31" text-anchor="middle">policy + audit</text>
+    </g>
+  </g>
+
+  <g transform="translate(375 466)">
+    <rect class="panel purple-fill purple" width="530" height="98" rx="8"/>
+    <text class="mono layer-title" x="18" y="22" fill="#A855F7">Governance Capability Layer</text>
+    <g transform="translate(20 38)">
+      <rect class="panel purple-fill purple" width="112" height="42" rx="5"/>
+      <text class="mono box-text" x="56" y="18" text-anchor="middle">Identity</text>
+      <text class="mono tiny" x="56" y="32" text-anchor="middle">SSO / RBAC</text>
+    </g>
+    <g transform="translate(148 38)">
+      <rect class="panel purple-fill purple" width="112" height="42" rx="5"/>
+      <text class="mono box-text" x="56" y="18" text-anchor="middle">Policy</text>
+      <text class="mono tiny" x="56" y="32" text-anchor="middle">fail closed</text>
+    </g>
+    <g transform="translate(276 38)">
+      <rect class="panel purple-fill purple" width="112" height="42" rx="5"/>
+      <text class="mono box-text" x="56" y="18" text-anchor="middle">Approval</text>
+      <text class="mono tiny" x="56" y="32" text-anchor="middle">preview + flow</text>
+    </g>
+    <g transform="translate(404 38)">
+      <rect class="panel purple-fill purple" width="106" height="42" rx="5"/>
+      <text class="mono box-text" x="53" y="18" text-anchor="middle">Audit</text>
+      <text class="mono tiny" x="53" y="32" text-anchor="middle">trace_id</text>
+    </g>
+  </g>
+
+  <g transform="translate(375 592)">
+    <rect class="panel green-fill green" width="530" height="76" rx="8"/>
+    <text class="mono layer-title" x="18" y="22" fill="#22C55E">Storage Layer</text>
+    <g transform="translate(20 36)">
+      <rect class="dashed green-fill green" width="230" height="28" rx="5"/>
+      <text class="mono box-text" x="115" y="19" text-anchor="middle">PostgreSQL / SQLite dev</text>
+    </g>
+    <g transform="translate(280 36)">
+      <rect class="dashed green-fill green" width="230" height="28" rx="5"/>
+      <text class="mono box-text" x="115" y="19" text-anchor="middle">Object Store / Audit Store</text>
+    </g>
+  </g>
+
+  <path class="flow-core" d="M640 223v27"/>
+  <path class="flow-core" d="M640 322v28"/>
+  <path class="flow-core" d="M640 438v28"/>
+  <path class="flow-core" d="M640 564v28"/>
+
+  <g transform="translate(28 70)">
+    <rect class="external" width="232" height="164" rx="9"/>
+    <text class="mono small" x="116" y="28" text-anchor="middle">ENTERPRISE ENTRY</text>
+    <rect class="panel" x="18" y="48" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="68" text-anchor="middle">Internal IM Platform</text>
+    <rect class="panel" x="18" y="88" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="108" text-anchor="middle">Enterprise Mail System</text>
+    <rect class="panel" x="18" y="128" width="196" height="24" rx="5" stroke="#334155"/>
+    <text class="mono tiny" x="116" y="144" text-anchor="middle">Portal / Webhook / CLI</text>
+  </g>
+
+  <g transform="translate(28 640)">
+    <rect class="external" width="232" height="64" rx="9"/>
+    <text class="mono small" x="116" y="24" text-anchor="middle">USERS</text>
+    <text class="mono tiny" x="116" y="45" text-anchor="middle">employees · admins · auditors</text>
+  </g>
+
+  <g transform="translate(1020 70)">
+    <rect class="external" width="232" height="164" rx="9"/>
+    <text class="mono small" x="116" y="28" text-anchor="middle">INTERNAL AI PLATFORM</text>
+    <rect class="panel" x="18" y="48" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="68" text-anchor="middle">Model Gateway</text>
+    <rect class="panel" x="18" y="88" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="108" text-anchor="middle">Local Inference</text>
+    <rect class="panel" x="18" y="128" width="196" height="24" rx="5" stroke="#334155"/>
+    <text class="mono tiny" x="116" y="144" text-anchor="middle">registered endpoints only</text>
+  </g>
+
+  <g transform="translate(1020 275)">
+    <rect class="external" width="232" height="124" rx="9"/>
+    <text class="mono small" x="116" y="26" text-anchor="middle">KNOWLEDGE SOURCES</text>
+    <rect class="panel" x="18" y="46" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="66" text-anchor="middle">Docs / Wiki / DMS</text>
+    <rect class="panel" x="18" y="86" width="196" height="24" rx="5" stroke="#334155"/>
+    <text class="mono tiny" x="116" y="102" text-anchor="middle">source ACL + citation</text>
+  </g>
+
+  <g transform="translate(1020 445)">
+    <rect class="external" width="232" height="150" rx="9"/>
+    <text class="mono small" x="116" y="26" text-anchor="middle">BUSINESS SYSTEMS</text>
+    <rect class="panel" x="18" y="46" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="66" text-anchor="middle">ITSM · CMDB · OA</text>
+    <rect class="panel" x="18" y="86" width="196" height="30" rx="5" stroke="#334155"/>
+    <text class="mono box-text" x="116" y="106" text-anchor="middle">ERP · CRM · Monitor</text>
+    <text class="mono tiny" x="116" y="134" text-anchor="middle">internal Connector / MCP</text>
+  </g>
+
+  <path class="flow-blue" d="M260 150 C310 150 315 184 355 184"/>
+  <path class="flow-blue" d="M144 640 C160 430 250 210 355 180"/>
+  <path class="flow-purple" d="M905 394 C970 350 970 158 1020 150"/>
+  <path class="flow-purple" d="M905 515 C965 492 970 338 1020 338"/>
+  <path class="flow-pink" d="M905 515 C980 535 980 520 1020 520"/>
+
+  <g transform="translate(355 718)">
+    <rect x="0" y="0" width="570" height="72" rx="8" fill="#070C11" stroke="#1E293B"/>
+    <text class="mono tiny" x="285" y="24" text-anchor="middle" fill="#64748B">LEGEND</text>
+    <text class="mono small" x="285" y="48" text-anchor="middle">
+      <tspan fill="#57C7E3">cyan</tspan><tspan fill="#8C9AAA"> = ingress/model</tspan>
+      <tspan fill="#A855F7"> · purple</tspan><tspan fill="#8C9AAA"> = knowledge/policy</tspan>
+      <tspan fill="#EC4899"> · pink</tspan><tspan fill="#8C9AAA"> = governed action</tspan>
+      <tspan fill="#22C55E"> · green</tspan><tspan fill="#8C9AAA"> = storage</tspan>
+    </text>
+  </g>
+
+  <text class="mono tiny" x="48" y="775" fill="#475569">Public internet egress: DENY BY DEFAULT</text>
+  <text class="mono tiny" x="1032" y="775" fill="#475569">Every protected request carries identity + trace_id</text>
+</svg>

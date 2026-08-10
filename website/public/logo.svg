@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-labelledby="title">
+  <title id="title">ESentOS</title>
+  <g transform="translate(4 8) scale(0.8)">
+    <path fill="#F7FBFF" d="M14 0h66a12 12 0 0 1 12 12v3a12 12 0 0 1-12 12H38v12h38a12 12 0 0 1 12 12v2a12 12 0 0 1-12 12H38v12h42a12 12 0 0 1 12 12v3a12 12 0 0 1-12 12H14A14 14 0 0 1 0 90V14A14 14 0 0 1 14 0Z"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 28c12-8 20-5 28 5 8 9 16 12 29 13" stroke="#9AA8B4" stroke-width="3"/>
+      <path d="M24 50h25c12 0 18 6 26 14" stroke="#9AA8B4" stroke-width="3"/>
+      <path d="M46 50c-12 0-17 9-17 18v6" stroke="#9AA8B4" stroke-width="3"/>
+      <path d="M76 46h17" stroke="#57C7E3" stroke-width="4"/>
+      <path d="M29 74l-8 8" stroke="#57C7E3" stroke-width="4"/>
+    </g>
+    <circle cx="98" cy="46" r="5" fill="#57C7E3"/>
+    <circle cx="18" cy="85" r="5" fill="#57C7E3"/>
+  </g>
+  <text x="120" y="68" fill="#F7FBFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="54" font-weight="750">ESent<tspan fill="#57C7E3">OS</tspan></text>
+</svg>
