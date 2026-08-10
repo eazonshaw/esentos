@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 430" role="img" aria-labelledby="title desc">
+  <title id="title">ESentOS enterprise architecture</title>
+  <desc id="desc">Internal channels pass through identity and policy into the agent runtime, internal models, knowledge, governed tools, approval, and audit.</desc>
+  <style>
+    .bg{fill:#071018}.panel{fill:#0b151d;stroke:#263744;stroke-width:1}.hi{fill:#0c2029;stroke:#57c7e3;stroke-width:2}.t{fill:#f7fbff;font:600 16px Inter,Segoe UI,sans-serif}.s{fill:#8d9aa6;font:12px Consolas,monospace}.label{fill:#57c7e3;font:700 11px Consolas,monospace;letter-spacing:1.5px}.line{fill:none;stroke:#526777;stroke-width:2}.flow{fill:none;stroke:#57c7e3;stroke-width:2.5;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#57c7e3"/></marker></defs>
+  <rect class="bg" width="1080" height="430" rx="10"/>
+  <text class="label" x="42" y="38">ENTERPRISE ENTRY</text><text class="label" x="312" y="38">GOVERNED CORE</text><text class="label" x="760" y="38">INTERNAL SERVICES</text>
+  <g transform="translate(42 62)"><rect class="panel" width="210" height="72" rx="6"/><text class="t" x="18" y="30">Internal IM</text><text class="s" x="18" y="51">identity · group · thread</text></g>
+  <g transform="translate(42 151)"><rect class="panel" width="210" height="72" rx="6"/><text class="t" x="18" y="30">Enterprise Mail</text><text class="s" x="18" y="51">sender · attachment · reply</text></g>
+  <g transform="translate(42 240)"><rect class="panel" width="210" height="72" rx="6"/><text class="t" x="18" y="30">Business API / Portal</text><text class="s" x="18" y="51">SSO · webhook · request</text></g>
+  <g transform="translate(312 62)"><rect class="hi" width="190" height="72" rx="6"/><text class="t" x="18" y="30">Identity Resolver</text><text class="s" x="18" y="51">PrincipalContext required</text></g>
+  <g transform="translate(530 62)"><rect class="hi" width="190" height="72" rx="6"/><text class="t" x="18" y="30">Policy Gateway</text><text class="s" x="18" y="51">fail closed · least privilege</text></g>
+  <g transform="translate(312 169)"><rect class="hi" width="408" height="110" rx="6"/><text class="t" x="20" y="32">ESentOS Agent Runtime</text><text class="s" x="20" y="57">Session · Context Builder · ReAct Engine</text><text class="s" x="20" y="80">Agent / Profile / Skill versions · Emergency stop</text></g>
+  <g transform="translate(312 314)"><rect class="panel" width="190" height="72" rx="6"/><text class="t" x="18" y="30">Approval Service</text><text class="s" x="18" y="51">preview · approve · expire</text></g>
+  <g transform="translate(530 314)"><rect class="panel" width="190" height="72" rx="6"/><text class="t" x="18" y="30">Audit &amp; Events</text><text class="s" x="18" y="51">trace · redact · retain</text></g>
+  <g transform="translate(760 62)"><rect class="panel" width="278" height="72" rx="6"/><text class="t" x="18" y="30">Internal Model Gateway</text><text class="s" x="18" y="51">registered endpoints only</text></g>
+  <g transform="translate(760 151)"><rect class="panel" width="278" height="72" rx="6"/><text class="t" x="18" y="30">Knowledge Gateway</text><text class="s" x="18" y="51">source ACL · citation · DLP</text></g>
+  <g transform="translate(760 240)"><rect class="panel" width="278" height="72" rx="6"/><text class="t" x="18" y="30">Tool / Connector Gateway</text><text class="s" x="18" y="51">ITSM · CMDB · OA · internal MCP</text></g>
+  <g transform="translate(760 329)"><rect class="panel" width="278" height="57" rx="6"/><text class="t" x="18" y="27">PostgreSQL / Object Store</text><text class="s" x="18" y="46">enterprise managed</text></g>
+  <path class="flow" d="M252 98h60M252 187h30c15 0 30-16 30-53M252 276h30c15 0 30-30 30-68M502 98h28M625 134v35M720 209h20c12 0 20-111 20-111M720 224h24c8 0 16-37 16-37M720 240h24c8 0 16 36 16 36M502 350h28M625 279v35M899 312v17"/>
+  <path class="line" d="M407 279v35M720 350h40"/>
+  <text class="s" x="42" y="402">Public internet egress: DENIED BY DEFAULT</text><text class="s" x="760" y="411">Every request carries identity + trace_id</text>
+</svg>

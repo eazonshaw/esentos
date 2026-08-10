@@ -1,0 +1,25 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Node.js / VitePress
+node_modules/
+website/.vitepress/
+website/127.0.0.1/
+
+# Build output
+dist/
+build/
+target/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Env
+.env
+.env.local
