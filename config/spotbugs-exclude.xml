@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+  <!--
+    Find Security Bugs reports every Spring MVC endpoint as SPRING_ENDPOINT.
+    ESentOS keeps endpoint security in identity/policy modules and tests; do not
+    fail the build merely because a controller method exists.
+  -->
+  <Match>
+    <Bug pattern="SPRING_ENDPOINT" />
+  </Match>
+</FindBugsFilter>

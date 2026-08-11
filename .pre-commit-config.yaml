@@ -1,0 +1,13 @@
+repos:
+  - repo: local
+    hooks:
+      - id: mvn-spotless-check
+        name: Maven Spotless Check
+        entry: mvn spotless:check
+        language: system
+        pass_filenames: false
+      - id: mvn-spotbugs
+        name: Maven SpotBugs
+        entry: mvn -DskipTests compile spotless:check spotbugs:check
+        language: system
+        pass_filenames: false

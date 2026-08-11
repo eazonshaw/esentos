@@ -13,6 +13,9 @@ dist/
 build/
 target/
 
+# OWASP Dependency-Check local NVD cache
+.dependency-check-data/
+
 # OS files
 .DS_Store
 Thumbs.db
