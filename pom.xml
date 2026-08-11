@@ -10,17 +10,14 @@
   <description>Enterprise-internal Agent OS foundation</description>
 
   <modules>
-    <module>esentos-domain</module>
-    <module>esentos-runtime</module>
-    <module>esentos-identity</module>
-    <module>esentos-policy</module>
-    <module>esentos-channel</module>
-    <module>esentos-knowledge</module>
+    <module>esentos-core</module>
+    <module>esentos-provider</module>
+    <module>esentos-memory</module>
     <module>esentos-tool</module>
-    <module>esentos-approval</module>
     <module>esentos-storage</module>
     <module>esentos-web</module>
     <module>esentos-cli</module>
+    <module>esentos-channel-cli</module>
     <module>esentos-boot</module>
   </modules>
 

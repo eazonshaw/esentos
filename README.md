@@ -42,7 +42,7 @@ The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven 
 ├── specs/001-enterprise-agent-os/ # Feature spec, plan, contracts, data model, quickstart
 ├── website/                      # VitePress website for ESentOS
 ├── images/                       # Source visual assets
-├── esentos-domain/ … esentos-boot/  # Maven multi-module foundation (12 modules)
+├── esentos-core/ … esentos-boot/    # Maven multi-module foundation (9 modules)
 ├── config/                       # SpotBugs / Dependency-Check filters
 ├── .github/workflows/            # CI (verify + scheduled dependency scan)
 ├── .pre-commit-config.yaml       # Pre-commit gates (Spotless + SpotBugs)
@@ -55,7 +55,7 @@ The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven 
 
 The engineering foundation follows the [OryxOS initialization conventions](.agents/skills/oryxos-init/SKILL.md):
 
-- 12 Maven modules; `esentos-boot` is the entry point and produces an executable fat JAR
+- 9 Maven modules (core / provider / memory / tool / storage / web / cli / channel-cli / boot); `esentos-boot` is the entry point and produces an executable fat JAR
 - Spring Boot 3.x + JDK 21 virtual threads, default port 8080, `/api/v1` REST prefix
 - Structured logging: colored console for development, JSON with `traceId` for the `prod` profile; `TraceIdFilter` propagates/generates `X-Trace-Id` into MDC and the response header
 - Actuator + Micrometer + Prometheus: `/actuator/health`, `/actuator/prometheus`
@@ -75,7 +75,7 @@ mvn -pl esentos-boot spring-boot:run                # run locally
 
 After startup, visit `http://localhost:8080/actuator/health` and `http://localhost:8080/swagger-ui.html`.
 
-Verified so far: `mvn clean verify` is green across all 12 modules and the fat JAR; the running app reports UP on `/actuator/health`, exposes `application="esentos"` metrics on `/actuator/prometheus`, and `/api/v1/system/status` returns the unified envelope and echoes `X-Trace-Id`. `mvn -Psecurity-scan verify` requires a local NVD database (initial sync needs network); the weekly CI job maintains that scan.
+Verified so far: `mvn clean verify` is green across all 9 modules and the fat JAR; the running app reports UP on `/actuator/health`, exposes `application="esentos"` metrics on `/actuator/prometheus`, and `/api/v1/system/status` returns the unified envelope and echoes `X-Trace-Id`. `mvn -Psecurity-scan verify` requires a local NVD database (initial sync needs network); the weekly CI job maintains that scan.
 
 ## Documentation
 

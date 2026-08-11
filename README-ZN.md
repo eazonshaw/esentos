@@ -30,7 +30,7 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 ├── specs/001-enterprise-agent-os/ # 需求规格、计划、契约、数据模型和验收指南
 ├── website/                      # ESentOS VitePress 官网
 ├── images/                       # 源视觉资源
-├── esentos-domain/ … esentos-boot/  # Maven 多模块工程骨架（12 个模块）
+├── esentos-core/ … esentos-boot/    # Maven 多模块工程骨架（9 个模块）
 ├── config/                       # SpotBugs / Dependency-Check 过滤配置
 ├── .github/workflows/            # CI（verify + 定时依赖漏洞扫描）
 ├── .pre-commit-config.yaml       # 提交前门禁（Spotless + SpotBugs）
@@ -43,7 +43,7 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 
 工程地基遵循 [OryxOS 初始化约定](.agents/skills/oryxos-init/SKILL.md)：
 
-- 12 个 Maven 模块，`esentos-boot` 为启动模块并产出可执行 fat JAR
+- 9 个 Maven 模块（core / provider / memory / tool / storage / web / cli / channel-cli / boot），`esentos-boot` 为启动模块并产出可执行 fat JAR
 - Spring Boot 3.x + JDK 21 虚拟线程，端口默认 8080，`/api/v1` 统一前缀
 - 结构化日志：开发环境彩色 console，生产（`prod` profile）JSON + traceId；`TraceIdFilter` 负责透传/生成 `X-Trace-Id` 并写入 MDC 与响应头
 - Actuator + Micrometer + Prometheus：`/actuator/health`、`/actuator/prometheus`
@@ -63,7 +63,7 @@ mvn -pl esentos-boot spring-boot:run                # 本地启动
 
 启动后访问 `http://localhost:8080/actuator/health` 与 `http://localhost:8080/swagger-ui.html`。
 
-当前验证状态：`mvn clean verify` 全绿（12 个模块全部通过，`esentos-boot` 产出可执行 fat JAR）；实测启动后 `/actuator/health` 返回 UP、`/actuator/prometheus` 输出带 `application="esentos"` 标签的指标、`/api/v1/system/status` 返回统一响应体并回显 `X-Trace-Id`。`mvn -Psecurity-scan verify` 需要本地已有 NVD 漏洞库（首次需联网同步），CI 每周定时任务负责维护该扫描。
+当前验证状态：`mvn clean verify` 全绿（9 个模块全部通过，`esentos-boot` 产出可执行 fat JAR）；实测启动后 `/actuator/health` 返回 UP、`/actuator/prometheus` 输出带 `application="esentos"` 标签的指标、`/api/v1/system/status` 返回统一响应体并回显 `X-Trace-Id`。`mvn -Psecurity-scan verify` 需要本地已有 NVD 漏洞库（首次需联网同步），CI 每周定时任务负责维护该扫描。
 
 ## 文档入口
 

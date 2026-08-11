@@ -11,37 +11,22 @@
   <dependencies>
     <dependency>
       <groupId>com.esentos</groupId>
-      <artifactId>esentos-runtime</artifactId>
+      <artifactId>esentos-core</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>com.esentos</groupId>
-      <artifactId>esentos-identity</artifactId>
+      <artifactId>esentos-provider</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>com.esentos</groupId>
-      <artifactId>esentos-policy</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.esentos</groupId>
-      <artifactId>esentos-channel</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.esentos</groupId>
-      <artifactId>esentos-knowledge</artifactId>
+      <artifactId>esentos-memory</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
       <groupId>com.esentos</groupId>
       <artifactId>esentos-tool</artifactId>
-      <version>${project.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.esentos</groupId>
-      <artifactId>esentos-approval</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
@@ -57,6 +42,11 @@
     <dependency>
       <groupId>com.esentos</groupId>
       <artifactId>esentos-cli</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.esentos</groupId>
+      <artifactId>esentos-channel-cli</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>
