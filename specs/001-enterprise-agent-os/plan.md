@@ -86,23 +86,25 @@ Policy Gateway -> Context Builder -> ReAct Engine
 ```text
 esentos/
 ├── pom.xml
-├── esentos-domain/          # AgentDefinition, Principal, Session, Tool and policy contracts
-├── esentos-runtime/         # ReAct engine, prompt/context assembly, AgentService
-├── esentos-identity/        # OIDC/SAML/LDAP/gateway adapters and PrincipalContext
-├── esentos-policy/          # authorization, egress, data classification, risk decisions
-├── esentos-channel/         # normalized inbound/outbound message contracts
-│   ├── esentos-channel-im/  # first internal IM adapter
-│   └── esentos-channel-mail/# first internal mail adapter
-├── esentos-knowledge/       # ACL-aware search and citation normalization
-├── esentos-tool/            # Tool registry, built-ins, MCP adapter, connector contracts
-├── esentos-approval/        # confirmation and enterprise approval integration
-├── esentos-storage/         # PostgreSQL/SQLite repositories, migrations, audit event store
-├── esentos-web/             # REST API, webhook ingress, health and OpenAPI
-├── esentos-cli/             # init/status/chat/diagnostics commands
-└── esentos-boot/            # Spring Boot assembly and deployment configuration
+├── esentos-core/            # domain contracts, ReAct runtime, identity, policy, approval
+│   ├── com.esentos.core            # AgentDefinition, Principal, Session, Tool and policy contracts
+│   ├── com.esentos.core.runtime    # ReAct engine, prompt/context assembly, AgentService
+│   ├── com.esentos.core.identity   # OIDC/SAML/LDAP/gateway adapters and PrincipalContext
+│   ├── com.esentos.core.policy     # authorization, egress, data classification, risk decisions
+│   └── com.esentos.core.approval   # confirmation and enterprise approval integration
+├── esentos-provider/       # channel/connector providers (normalized inbound/outbound contracts)
+│   ├── esentos-provider-channel-im/   # first internal IM adapter
+│   └── esentos-provider-channel-mail/ # first internal mail adapter
+├── esentos-memory/         # ACL-aware search, citation normalization, long-term memory
+├── esentos-tool/           # Tool registry, built-ins, MCP adapter, connector contracts
+├── esentos-storage/        # PostgreSQL/SQLite repositories, migrations, audit event store
+├── esentos-web/            # REST API, webhook ingress, health and OpenAPI
+├── esentos-cli/            # init/status/chat/diagnostics commands
+├── esentos-channel-cli/    # channel/connector CLI commands
+└── esentos-boot/           # Spring Boot assembly and deployment configuration
 ```
 
-The core modules depend on domain contracts, never on a vendor adapter. Adapters depend inward on contracts.
+The core modules depend on esentos-core contracts, never on a vendor adapter. Adapters depend inward on contracts.
 The first release is deployable as one process; the contracts leave a clean boundary for later worker or
 connector isolation.
 

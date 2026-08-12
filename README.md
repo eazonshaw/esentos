@@ -16,7 +16,7 @@ ESentOS is an enterprise-internal Agent OS foundation for running governed AI ag
 
 ESentOS is designed for organizations where data, prompts, memory, tools, and model traffic must stay within enterprise-controlled infrastructure. Public internet access is denied by default, and every protected action is tied to enterprise identity, policy, approval, and traceable audit events.
 
-> Status: specification-first. The repository currently contains product requirements, architecture, delivery plans, website assets, and spec-kit workflows. Production runtime modules are planned but not yet implemented.
+> Status: specification-first plus engineering foundation. Product requirements, architecture, delivery plans, website assets, and spec-kit workflows are in place; the JDK 21 + Spring Boot 3.x Maven multi-module foundation (logging, monitoring, OpenAPI, coding-standards and security gates) has landed. The five core capabilities are still being built incrementally against the specs.
 
 ## Key Features
 
@@ -32,7 +32,7 @@ ESentOS is designed for organizations where data, prompts, memory, tools, and mo
 
 ![ESentOS System Architecture](images/esentos-architecture.svg)
 
-Planned runtime implementation uses JDK 21, Spring Boot 3.x, Maven multi-module architecture, PostgreSQL for production storage, and adapter contracts for internal systems.
+The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven multi-module architecture. PostgreSQL for production storage and adapter contracts for internal systems are planned.
 
 ## Repository Structure
 
@@ -42,10 +42,40 @@ Planned runtime implementation uses JDK 21, Spring Boot 3.x, Maven multi-module 
 ├── specs/001-enterprise-agent-os/ # Feature spec, plan, contracts, data model, quickstart
 ├── website/                      # VitePress website for ESentOS
 ├── images/                       # Source visual assets
+├── esentos-core/ … esentos-boot/    # Maven multi-module foundation (9 modules)
+├── config/                       # SpotBugs / Dependency-Check filters
+├── .github/workflows/            # CI (verify + scheduled dependency scan)
+├── .pre-commit-config.yaml       # Pre-commit gates (Spotless + SpotBugs)
 ├── .specify/                     # spec-kit templates, scripts, and constitution
 ├── .agents/skills/               # Local spec-kit agent skills
 └── AGENTS.md                     # Contributor and agent guidance
 ```
+
+## Engineering Foundation
+
+The engineering foundation follows the [OryxOS initialization conventions](.agents/skills/oryxos-init/SKILL.md):
+
+- 9 Maven modules (core / provider / memory / tool / storage / web / cli / channel-cli / boot); `esentos-boot` is the entry point and produces an executable fat JAR
+- Spring Boot 3.x + JDK 21 virtual threads, default port 8080, `/api/v1` REST prefix
+- Structured logging: colored console for development, JSON with `traceId` for the `prod` profile; `TraceIdFilter` propagates/generates `X-Trace-Id` into MDC and the response header
+- Actuator + Micrometer + Prometheus: `/actuator/health`, `/actuator/prometheus`
+- springdoc OpenAPI: `/swagger-ui.html`, `/v3/api-docs`, unified `ApiResponse` and `GlobalExceptionHandler` (400/404/500/503, including Bean Validation)
+- Standards and security gates: Spotless (Google format) + Alibaba P3C/PMD (10 rulesets) + Checkstyle + SpotBugs/Find Security Bugs
+- OWASP Dependency-Check behind a dedicated `security-scan` profile, run weekly by CI
+
+Note: p3c-pmd only supports PMD 6, whose ASM cannot read JDK 21 class files, so PMD type resolution is disabled (`typeResolution=false`) in the parent POM. The P3C AST/XPath rules work normally on JDK 21; rules that rely on type inference lose some precision.
+
+JDK 21 is required to build (the project uses `release=21`):
+
+```powershell
+mvn clean verify                                    # full build: compile + tests + all gates
+mvn -Psecurity-scan verify                          # additionally run OWASP dependency scan
+mvn -pl esentos-boot spring-boot:run                # run locally
+```
+
+After startup, visit `http://localhost:8080/actuator/health` and `http://localhost:8080/swagger-ui.html`.
+
+Verified so far: `mvn clean verify` is green across all 9 modules and the fat JAR; the running app reports UP on `/actuator/health`, exposes `application="esentos"` metrics on `/actuator/prometheus`, and `/api/v1/system/status` returns the unified envelope and echoes `X-Trace-Id`. `mvn -Psecurity-scan verify` requires a local NVD database (initial sync needs network); the weekly CI job maintains that scan.
 
 ## Documentation
 

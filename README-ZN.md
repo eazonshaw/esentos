@@ -4,7 +4,7 @@ ESentOS 是面向企业内部网络的 Agent OS 底座，用于在私有基础�
 
 ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企业场景。默认拒绝公网访问，所有受保护操作都必须绑定企业身份、策略判定、审批记录和可追溯审计事件。
 
-> 当前状态：规格优先阶段。本仓库目前包含产品需求、架构设计、交付计划、官网资源和 spec-kit 工作流；生产运行时代码尚未实现。
+> 当前状态：规格优先 + 工程地基阶段。产品需求、架构设计、交付计划和 spec-kit 工作流已就绪；JDK 21 + Spring Boot 3.x 的 Maven 多模块工程骨架（日志、监控、OpenAPI、开发规范与安全检查门禁）已落地，五大核心能力仍按规格分节实现中。
 
 ## 核心特性
 
@@ -20,7 +20,7 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 
 ![ESentOS 系统架构](images/esentos-architecture.svg)
 
-计划中的运行时实现基于 JDK 21、Spring Boot 3.x 和 Maven 多模块架构；生产存储使用 PostgreSQL；内部系统通过稳定的适配器契约接入。
+运行时底座已基于 JDK 21、Spring Boot 3.x 和 Maven 多模块架构落地；生产存储规划使用 PostgreSQL；内部系统通过稳定的适配器契约接入。
 
 ## 仓库结构
 
@@ -30,10 +30,40 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 ├── specs/001-enterprise-agent-os/ # 需求规格、计划、契约、数据模型和验收指南
 ├── website/                      # ESentOS VitePress 官网
 ├── images/                       # 源视觉资源
+├── esentos-core/ … esentos-boot/    # Maven 多模块工程骨架（9 个模块）
+├── config/                       # SpotBugs / Dependency-Check 过滤配置
+├── .github/workflows/            # CI（verify + 定时依赖漏洞扫描）
+├── .pre-commit-config.yaml       # 提交前门禁（Spotless + SpotBugs）
 ├── .specify/                     # spec-kit 模板、脚本和项目宪章
 ├── .agents/skills/               # 本地 spec-kit agent skills
 └── AGENTS.md                     # 贡献者与 Agent 协作指南
 ```
+
+## 工程地基
+
+工程地基遵循 [OryxOS 初始化约定](.agents/skills/oryxos-init/SKILL.md)：
+
+- 9 个 Maven 模块（core / provider / memory / tool / storage / web / cli / channel-cli / boot），`esentos-boot` 为启动模块并产出可执行 fat JAR
+- Spring Boot 3.x + JDK 21 虚拟线程，端口默认 8080，`/api/v1` 统一前缀
+- 结构化日志：开发环境彩色 console，生产（`prod` profile）JSON + traceId；`TraceIdFilter` 负责透传/生成 `X-Trace-Id` 并写入 MDC 与响应头
+- Actuator + Micrometer + Prometheus：`/actuator/health`、`/actuator/prometheus`
+- springdoc OpenAPI：`/swagger-ui.html`、`/v3/api-docs`，统一 `ApiResponse` 与 `GlobalExceptionHandler`（覆盖 400/404/500/503，含 Bean Validation）
+- 规范与安全门禁：Spotless（Google 格式）+ 阿里 P3C/PMD（10 组 ruleset）+ Checkstyle + SpotBugs/Find Security Bugs
+- OWASP Dependency-Check 独立 profile（`security-scan`），CI 每周定时扫描第三方依赖 CVE
+
+说明：p3c-pmd 仅兼容 PMD 6，而 PMD 6 的 ASM 无法读取 JDK 21 字节码，因此在父 pom 中关闭了 PMD 类型解析（`typeResolution=false`）。P3C 的 AST/XPath 规则在 JDK 21 下正常生效，个别依赖类型推断的规则精度会略有下降。
+
+需要 JDK 21 才能构建（项目使用 `release=21`）：
+
+```powershell
+mvn clean verify                                    # 常规构建：编译 + 测试 + 全部门禁
+mvn -Psecurity-scan verify                          # 附加 OWASP 依赖漏洞扫描
+mvn -pl esentos-boot spring-boot:run                # 本地启动
+```
+
+启动后访问 `http://localhost:8080/actuator/health` 与 `http://localhost:8080/swagger-ui.html`。
+
+当前验证状态：`mvn clean verify` 全绿（9 个模块全部通过，`esentos-boot` 产出可执行 fat JAR）；实测启动后 `/actuator/health` 返回 UP、`/actuator/prometheus` 输出带 `application="esentos"` 标签的指标、`/api/v1/system/status` 返回统一响应体并回显 `X-Trace-Id`。`mvn -Psecurity-scan verify` 需要本地已有 NVD 漏洞库（首次需联网同步），CI 每周定时任务负责维护该扫描。
 
 ## 文档入口
 
