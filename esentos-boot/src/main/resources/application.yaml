@@ -26,3 +26,8 @@ esentos:
     default-policy: deny
   audit:
     trace-required: true
+  providers:
+    - name: deepseek
+      api-key: ${DEEPSEEK_API_KEY}
+    - name: kimi
+      api-key: ${KIMI_API_KEY}
