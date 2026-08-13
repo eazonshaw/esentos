@@ -3,6 +3,7 @@ package com.esentos.provider;
 import com.esentos.core.profile.Profile;
 import com.esentos.core.provider.LlmResponse;
 import com.esentos.core.provider.Prompt;
+import com.esentos.core.runtime.ModelGateway;
 import com.esentos.storage.llm.LlmCall;
 import com.esentos.storage.llm.LlmCallRecorder;
 import java.time.Clock;
@@ -15,7 +16,7 @@ import java.util.Objects;
  *
  * @author ESentOS Team
  */
-public class ProviderService {
+public class ProviderService implements ModelGateway {
 
   private final Map<String, ModelClient> clientsByProviderName;
   private final ToolSchemaAdapter toolSchemaAdapter;
@@ -40,6 +41,7 @@ public class ProviderService {
     this.clock = Objects.requireNonNull(clock, "clock");
   }
 
+  @Override
   public LlmResponse chat(String sessionId, Profile profile, Prompt prompt) {
     String providerName = profile.provider().name();
     String modelName = profile.provider().model();
