@@ -16,7 +16,7 @@ ESentOS is an enterprise-internal Agent OS foundation for running governed AI ag
 
 ESentOS is designed for organizations where data, prompts, memory, tools, and model traffic must stay within enterprise-controlled infrastructure. Public internet access is denied by default, and every protected action is tied to enterprise identity, policy, approval, and traceable audit events.
 
-> Status: specification-first plus engineering foundation. Product requirements, architecture, delivery plans, website assets, and spec-kit workflows are in place; the JDK 21 + Spring Boot 3.x Maven multi-module foundation (logging, monitoring, OpenAPI, coding-standards and security gates) has landed. The five core capabilities are still being built incrementally against the specs.
+> Status: specification-first plus engineering foundation. Product requirements, architecture, delivery plans, website assets, and spec-kit workflows are in place; the JDK 21 + Spring Boot 3.x Maven multi-module foundation (logging, monitoring, OpenAPI, coding-standards and security gates) has landed. The CLI channel and session runtime are now in place as well (`specs/002-cli-session`): a picocli command tree, an interactive stdin/stdout channel, deterministic session identity, and JDBC session persistence. The five core capabilities are still being built incrementally against the specs.
 
 ## Key Features
 
@@ -40,6 +40,7 @@ The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven 
 .
 ├── docs/                         # ESentOS reference docs and delivery roadmap
 ├── specs/001-enterprise-agent-os/ # Feature spec, plan, contracts, data model, quickstart
+├── specs/002-cli-session/        # CLI channel & session spec, plan, contracts, data model
 ├── website/                      # VitePress website for ESentOS
 ├── images/                       # Source visual assets
 ├── esentos-core/ … esentos-boot/    # Maven multi-module foundation (9 modules)
@@ -56,6 +57,7 @@ The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven 
 The engineering foundation follows the [OryxOS initialization conventions](.agents/skills/oryxos-init/SKILL.md):
 
 - 9 Maven modules (core / provider / memory / tool / storage / web / cli / channel-cli / boot); `esentos-boot` is the entry point and produces an executable fat JAR
+- CLI channel and session runtime: `esentos` picocli command tree (`init`, `profile`, `provider`, `tool`, `session`, `chat`, ...); `CliChannel` runs the interactive stdin/stdout loop; `SessionManager` derives stable session IDs; `JdbcSessionRepository` persists sessions in the `sessions` table
 - Spring Boot 3.x + JDK 21 virtual threads, default port 8080, `/api/v1` REST prefix
 - Structured logging: colored console for development, JSON with `traceId` for the `prod` profile; `TraceIdFilter` propagates/generates `X-Trace-Id` into MDC and the response header
 - Actuator + Micrometer + Prometheus: `/actuator/health`, `/actuator/prometheus`
@@ -84,6 +86,9 @@ Verified so far: `mvn clean verify` is green across all 9 modules and the fat JA
 - [Implementation plan](specs/001-enterprise-agent-os/plan.md)
 - [Integration contracts](specs/001-enterprise-agent-os/contracts/integration-contracts.md)
 - [Acceptance guide](specs/001-enterprise-agent-os/quickstart.md)
+- [CLI session specification](specs/002-cli-session/spec.md)
+- [CLI session plan](specs/002-cli-session/plan.md)
+- [CLI contract](specs/002-cli-session/contracts/cli-contract.md)
 - [Delivery roadmap](docs/ESentOS/DeliveryRoadmap.md)
 - [Project constitution](.specify/memory/constitution.md)
 
@@ -111,7 +116,7 @@ Local preview defaults to the VitePress dev server URL printed by the command. T
 
 ## Contributing
 
-This project follows a specification-first workflow. Before implementation, update the relevant files in `specs/001-enterprise-agent-os/` and keep `docs/` in sync.
+This project follows a specification-first workflow. Before implementation, update the relevant feature files under `specs/` (for example `specs/001-enterprise-agent-os/` or `specs/002-cli-session/`) and keep `docs/` in sync.
 
 Use Conventional Commits where possible:
 
