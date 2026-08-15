@@ -24,6 +24,14 @@ public class ProfileLoader {
   private static final Logger LOGGER = LoggerFactory.getLogger(ProfileLoader.class);
   private static final String ENV_PLACEHOLDER_PREFIX = "${";
   private static final String ENV_PLACEHOLDER_SUFFIX = "}";
+  private static final String CHANNEL_TYPE_WEBHOOK = "webhook";
+  private static final String CHANNEL_TYPE_EMAIL = "email";
+  private static final String CHANNEL_KEY_TYPE = "type";
+  private static final String CHANNEL_KEY_URL = "url";
+  private static final String CHANNEL_KEY_PASSWORD = "password";
+  private static final String CHANNEL_KEY_HOST = "host";
+  private static final String CHANNEL_KEY_FROM = "from";
+  private static final String CHANNEL_KEY_TO = "to";
 
   private final Path profilesDirectory;
   private final Set<String> providerNames;
@@ -65,7 +73,7 @@ public class ProfileLoader {
         throw new ProfileLoadException("Profile must be a YAML object: " + profileFile);
       }
       Map<String, Object> values = stringifyKeys(parsedMap);
-      Profile profile = toProfile(values);
+      Profile profile = toProfile(values, profileFile);
       validate(profile, profileFile);
       return profile;
     } catch (IOException e) {
@@ -82,7 +90,7 @@ public class ProfileLoader {
     }
   }
 
-  private Profile toProfile(Map<String, Object> values) {
+  private Profile toProfile(Map<String, Object> values, Path profileFile) {
     return new Profile(
         stringValue(values.get("name")),
         stringValue(values.get("description")),
@@ -92,10 +100,80 @@ public class ProfileLoader {
         stringList(values.get("skills")),
         stringList(values.get("mcp_servers")),
         stringList(values.get("channels")),
-        mapList(values.get("notify_channels")),
+        notifyChannels(values.get("notify_channels"), profileFile),
         schedules(values.get("schedules")),
         stringList(values.get("bootstrap")),
         toSettings(mapValue(values.get("settings"))));
+  }
+
+  private List<Map<String, Object>> notifyChannels(Object value, Path profileFile) {
+    List<Map<String, Object>> result = new ArrayList<>();
+    for (Map<String, Object> channel : mapList(value)) {
+      validateRawNotifyChannel(channel, profileFile);
+      Map<String, Object> resolved = new LinkedHashMap<>();
+      for (Map.Entry<String, Object> entry : channel.entrySet()) {
+        resolved.put(entry.getKey(), resolveChannelValue(entry.getValue(), profileFile));
+      }
+      validateResolvedNotifyChannel(resolved, profileFile);
+      result.add(resolved);
+    }
+    return List.copyOf(result);
+  }
+
+  private static void validateRawNotifyChannel(Map<String, Object> channel, Path profileFile) {
+    Object password = channel.get(CHANNEL_KEY_PASSWORD);
+    if (password != null && isPlaintextPassword(password)) {
+      throw new ProfileLoadException(
+          "notify_channel password must use an environment placeholder: " + profileFile);
+    }
+  }
+
+  private static void validateResolvedNotifyChannel(Map<String, Object> channel, Path profileFile) {
+    String type = String.valueOf(channel.get(CHANNEL_KEY_TYPE));
+    if (type.isBlank()) {
+      throw new ProfileLoadException("notify_channel type is required: " + profileFile);
+    }
+    if (CHANNEL_TYPE_WEBHOOK.equals(type) && isBlank(valueOf(channel.get(CHANNEL_KEY_URL)))) {
+      throw new ProfileLoadException("notify_channel webhook url is required: " + profileFile);
+    }
+    if (CHANNEL_TYPE_EMAIL.equals(type)) {
+      if (isBlank(valueOf(channel.get(CHANNEL_KEY_HOST)))) {
+        throw new ProfileLoadException("notify_channel email host is required: " + profileFile);
+      }
+      if (isBlank(valueOf(channel.get(CHANNEL_KEY_FROM)))) {
+        throw new ProfileLoadException("notify_channel email from is required: " + profileFile);
+      }
+      if (isBlank(valueOf(channel.get(CHANNEL_KEY_TO)))) {
+        throw new ProfileLoadException("notify_channel email to is required: " + profileFile);
+      }
+    }
+  }
+
+  private static boolean isPlaintextPassword(Object value) {
+    if (!(value instanceof String raw)) {
+      return true;
+    }
+    return !raw.startsWith(ENV_PLACEHOLDER_PREFIX) || !raw.endsWith(ENV_PLACEHOLDER_SUFFIX);
+  }
+
+  private Object resolveChannelValue(Object value, Path profileFile) {
+    if (!(value instanceof String raw)) {
+      return value;
+    }
+    if (!raw.startsWith(ENV_PLACEHOLDER_PREFIX) || !raw.endsWith(ENV_PLACEHOLDER_SUFFIX)) {
+      return raw;
+    }
+    String key = raw.substring(2, raw.length() - 1);
+    String resolved = environmentResolver.resolve(key);
+    if (resolved == null) {
+      throw new ProfileLoadException(
+          "notify_channel environment placeholder unresolved: " + raw + " in " + profileFile);
+    }
+    return resolved;
+  }
+
+  private static String valueOf(Object value) {
+    return value == null ? null : String.valueOf(value);
   }
 
   private void validate(Profile profile, Path profileFile) {

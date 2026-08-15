@@ -122,4 +122,119 @@ class ProfileLoaderTest {
     assertEquals(1, loader.loadAll().size());
     assertEquals("good-agent", loader.loadAll().get(0).name());
   }
+
+  @Test
+  @DisplayName("notify_channels 环境变量占位解析")
+  void notifyChannels_resolveEnvPlaceholders() throws IOException {
+    Path profileFile = tempDir.resolve("notify.yaml");
+    Files.writeString(
+        profileFile,
+        """
+        name: notify-agent
+        provider:
+          name: deepseek
+          model: deepseek-chat
+        notify_channels:
+          - type: webhook
+            url: ${WEBHOOK_URL}
+          - type: email
+            host: smtp.internal
+            port: "587"
+            username: ${SMTP_USERNAME}
+            password: ${SMTP_PASSWORD}
+            from: ops@example.com
+            to: team@example.com
+        """);
+    ProfileLoader loader =
+        new ProfileLoader(
+            tempDir,
+            Set.of("deepseek"),
+            key ->
+                Map.of(
+                        "WEBHOOK_URL",
+                        "https://hooks.internal/1",
+                        "SMTP_USERNAME",
+                        "ops-bot",
+                        "SMTP_PASSWORD",
+                        "resolved-secret")
+                    .get(key));
+
+    Profile profile = loader.load(profileFile);
+
+    assertEquals("webhook", profile.notifyChannels().get(0).get("type"));
+    assertEquals("https://hooks.internal/1", profile.notifyChannels().get(0).get("url"));
+    assertEquals("email", profile.notifyChannels().get(1).get("type"));
+    assertEquals("smtp.internal", profile.notifyChannels().get(1).get("host"));
+    assertEquals("resolved-secret", profile.notifyChannels().get(1).get("password"));
+  }
+
+  @Test
+  @DisplayName("webhook 渠道缺 url 报错清晰")
+  void notifyChannels_webhookMissingUrl_throwsClearError() throws IOException {
+    Path profileFile = tempDir.resolve("bad-webhook.yaml");
+    Files.writeString(
+        profileFile,
+        """
+        name: bad-agent
+        provider:
+          name: deepseek
+          model: deepseek-chat
+        notify_channels:
+          - type: webhook
+        """);
+    ProfileLoader loader = new ProfileLoader(tempDir, Set.of("deepseek"));
+
+    ProfileLoadException exception =
+        assertThrows(ProfileLoadException.class, () -> loader.load(profileFile));
+
+    assertEquals("notify_channel webhook url is required: " + profileFile, exception.getMessage());
+  }
+
+  @Test
+  @DisplayName("email 渠道 password 明文拒绝")
+  void notifyChannels_emailPlaintextPassword_rejected() throws IOException {
+    Path profileFile = tempDir.resolve("plain-password.yaml");
+    Files.writeString(
+        profileFile,
+        """
+        name: bad-agent
+        provider:
+          name: deepseek
+          model: deepseek-chat
+        notify_channels:
+          - type: email
+            host: smtp.internal
+            port: "587"
+            password: plain-secret
+            from: ops@example.com
+            to: team@example.com
+        """);
+    ProfileLoader loader = new ProfileLoader(tempDir, Set.of("deepseek"));
+
+    assertThrows(ProfileLoadException.class, () -> loader.load(profileFile));
+  }
+
+  @Test
+  @DisplayName("email 渠道缺 host 报错清晰")
+  void notifyChannels_emailMissingHost_throwsClearError() throws IOException {
+    Path profileFile = tempDir.resolve("bad-email.yaml");
+    Files.writeString(
+        profileFile,
+        """
+        name: bad-agent
+        provider:
+          name: deepseek
+          model: deepseek-chat
+        notify_channels:
+          - type: email
+            from: ops@example.com
+            to: team@example.com
+        """);
+    ProfileLoader loader = new ProfileLoader(tempDir, Set.of("deepseek"));
+
+    ProfileLoadException exception =
+        assertThrows(ProfileLoadException.class, () -> loader.load(profileFile));
+
+    assertEquals("notify_channel email host is required: " + profileFile, exception.getMessage());
+  }
 }
