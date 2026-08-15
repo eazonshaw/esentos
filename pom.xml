@@ -76,6 +76,15 @@
         <artifactId>sqlite-jdbc</artifactId>
         <version>${sqlite-jdbc.version}</version>
       </dependency>
+      <!--
+        MCP SDK 0.10.0 声明 reactor-core 3.7.0；Spring Boot 3.3.7 BOM 会收敛到 3.6.13，
+        但本地离线仓库无 3.6.13。固定 3.7.0 与 SDK 声明一致且本地可用。
+      -->
+      <dependency>
+        <groupId>io.projectreactor</groupId>
+        <artifactId>reactor-core</artifactId>
+        <version>3.7.0</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
