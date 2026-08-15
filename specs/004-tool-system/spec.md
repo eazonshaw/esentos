@@ -10,6 +10,22 @@
 Tool 负责"真的去读文件、跑命令、调接口"；OryxOS/ESentOS 负责把 LLM 点名的工具真正执行掉、
 再把结果递回给 LLM。
 
+## Clarifications
+
+### Session 2026-08-15
+
+- Q: MCP 接入实现方式（官方 SDK 或自研客户端）？→ A: 官方 MCP SDK 0.10.0（本地缓存离线
+  可用；reactor-core 为传递依赖，仅经同步 API 调用，无响应式代码路径）。
+- Q: 白名单校验的 Sandbox 接口时点？→ A: 按课件 20 节"接口调用形式"，本节创建
+  `Sandbox`/`SandboxAction`/`ActionType` 并接线三个内置工具；实现、专用异常与配置留 24 节。
+- Q: 注册表与既有执行器的桥接方式？→ A: 保留 17 节 `ToolHandler`/`ToolExecutor` 边界不动，
+  注册表 ↔ 执行器桥接留 27/28 串联课；本节完成工具化注册与注册表过滤。
+- Q: 工具参数说明的形态？→ A: 采用本项目既有 schema 表示（`Map<String, Object>`），MCP 的
+  JSON Schema 映射到该表示。
+- Q: MCP 传输范围？→ A: 核心阶段实现 stdio；配置非 stdio 值 WARN 跳过，SSE 留扩展阶段。
+
+---
+
 ## User Scenarios & Testing
 
 ### User Story 1 - 三类工具统一注册，Agent 按配置各用各的子集 (Priority: P1)

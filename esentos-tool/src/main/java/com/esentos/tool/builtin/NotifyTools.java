@@ -2,22 +2,23 @@ package com.esentos.tool.builtin;
 
 import com.esentos.core.profile.Profile;
 import com.esentos.core.runtime.ProfileContext;
+import com.esentos.core.tool.OryxTool;
+import com.esentos.core.tool.ToolResult;
 import com.esentos.tool.notify.NotifyChannelAdapter;
 import com.esentos.tool.notify.NotifyTarget;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Built-in notify capability: resolves the channel from the current profile and delegates to the
- * matching adapter.
- *
- * <p>Full tool registration (annotation schema, result type, sandbox) lands in lessons 20/24; this
- * class only owns resolution plus the outbound control point.
+ * matching adapter. Registered as the {@code notify} tool with the unified {@link ToolResult} type;
+ * the outbound whitelist enforcement call site lands with lesson 24.
  *
  * @author ESentOS Team
  */
-public class NotifyTools {
+public class NotifyTools implements OryxTool {
 
   private static final String CHANNEL_KEY_TYPE = "type";
   private static final String ERROR_NO_PROFILE = "No active profile in context";
@@ -36,9 +37,9 @@ public class NotifyTools {
    *
    * @param content message content to deliver
    * @param channel optional channel type; when blank the first configured channel is used
-   * @return delivery confirmation
+   * @return delivery confirmation as a unified tool result
    */
-  public String notify(String content, String channel) {
+  public ToolResult notify(String content, String channel) {
     Profile profile = ProfileContext.current();
     if (profile == null) {
       throw new IllegalStateException(ERROR_NO_PROFILE);
@@ -59,8 +60,44 @@ public class NotifyTools {
     adapter.send(
         new NotifyTarget(String.valueOf(selected.get(CHANNEL_KEY_TYPE)), toStringMap(selected)),
         content);
-    // 20 节替换为 ToolResult.success("已推送")。
-    return SUCCESS_MESSAGE;
+    return ToolResult.success(SUCCESS_MESSAGE);
+  }
+
+  @Override
+  public String getName() {
+    return "notify";
+  }
+
+  @Override
+  public String getDescription() {
+    return "把消息推送到当前 Agent 配置的通知渠道";
+  }
+
+  @Override
+  public Map<String, Object> getInputSchema() {
+    return Map.of(
+        "type", "object",
+        "properties",
+            Map.of(
+                "content", Map.of("type", "string"),
+                "channel", Map.of("type", "string")),
+        "required", List.of("content"));
+  }
+
+  @Override
+  public ToolResult execute(JsonNode input) {
+    String content = requiredText(input, "content");
+    JsonNode channelNode = input.get("channel");
+    String channel = channelNode != null && channelNode.isTextual() ? channelNode.asText() : null;
+    return notify(content, channel);
+  }
+
+  private static String requiredText(JsonNode input, String field) {
+    JsonNode node = input.get(field);
+    if (node == null || !node.isTextual() || node.asText().isBlank()) {
+      throw new IllegalArgumentException("缺少参数: " + field);
+    }
+    return node.asText();
   }
 
   private static Map<String, String> toStringMap(Map<String, Object> source) {
