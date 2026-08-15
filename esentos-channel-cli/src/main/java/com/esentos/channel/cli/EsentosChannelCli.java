@@ -12,7 +12,6 @@ public final class EsentosChannelCli implements Runnable {
 
   @Override
   public void run() {
-    throw new UnsupportedOperationException(
-        "ESentOS channel CLI commands are not implemented yet.");
+    System.out.println("Use `esentos chat` to start a local Agent conversation.");
   }
 }

@@ -23,7 +23,7 @@ class ToolInvocationRepositoryTest {
     DataSource dataSource = dataSource();
     try (Connection connection = dataSource.getConnection()) {
       for (String statement :
-          Files.readString(Path.of("src/main/resources/schema.sql")).split(";\n")) {
+          Files.readString(Path.of("src/main/resources/schema.sql")).split(";")) {
         String trimmed = statement.trim();
         if (!trimmed.isEmpty()) {
           connection.createStatement().execute(trimmed);

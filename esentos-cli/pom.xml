@@ -10,8 +10,23 @@
   <name>ESentOS CLI</name>
   <dependencies>
     <dependency>
+      <groupId>com.esentos</groupId>
+      <artifactId>esentos-channel-cli</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.esentos</groupId>
+      <artifactId>esentos-core</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
       <groupId>info.picocli</groupId>
       <artifactId>picocli</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 </project>
