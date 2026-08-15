@@ -16,7 +16,7 @@ ESentOS is an enterprise-internal Agent OS foundation for running governed AI ag
 
 ESentOS is designed for organizations where data, prompts, memory, tools, and model traffic must stay within enterprise-controlled infrastructure. Public internet access is denied by default, and every protected action is tied to enterprise identity, policy, approval, and traceable audit events.
 
-> Status: specification-first plus engineering foundation. Product requirements, architecture, delivery plans, website assets, and spec-kit workflows are in place; the JDK 21 + Spring Boot 3.x Maven multi-module foundation (logging, monitoring, OpenAPI, coding-standards and security gates) has landed. The CLI channel and session runtime are now in place as well (`specs/002-cli-session`): a picocli command tree, an interactive stdin/stdout channel, deterministic session identity, and JDBC session persistence. The outbound notification module has landed (`specs/003-notify`): a unified outbound notification contract with webhook and email adapters, with notification targets confined to the Profile `notify_channels` configuration. The Tool system (`specs/004-tool-system`, lesson 20) spec is ready and its implementation is in progress. The five core capabilities are still being built incrementally against the specs.
+> Status: specification-first plus engineering foundation. Product requirements, architecture, delivery plans, website assets, and spec-kit workflows are in place; the JDK 21 + Spring Boot 3.x Maven multi-module foundation (logging, monitoring, OpenAPI, coding-standards and security gates) has landed. The CLI channel and session runtime are now in place as well (`specs/002-cli-session`): a picocli command tree, an interactive stdin/stdout channel, deterministic session identity, and JDBC session persistence. The outbound notification module has landed (`specs/003-notify`): a unified outbound notification contract with webhook and email adapters, with notification targets confined to the Profile `notify_channels` configuration. The Tool system has landed (`specs/004-tool-system`, lesson 20): a unified `OryxTool` contract, a `ToolRegistry` with per-profile filtering, six built-in file/command/HTTP tools, external MCP server integration with failure isolation, and the `notify` capability registered as a tool; whitelist enforcement is wired as the `Sandbox` interface call form, with the implementation delivered in lesson 24. The five core capabilities are still being built incrementally against the specs.
 
 ## Key Features
 
@@ -42,7 +42,7 @@ The runtime foundation is implemented with JDK 21, Spring Boot 3.x, and a Maven 
 ├── specs/001-enterprise-agent-os/ # Feature spec, plan, contracts, data model, quickstart
 ├── specs/002-cli-session/        # CLI channel & session spec, plan, contracts, data model
 ├── specs/003-notify/             # Outbound notification spec, plan, contracts, data model
-├── specs/004-tool-system/        # Tool system (lesson 20) spec (implementation in progress)
+├── specs/004-tool-system/        # Tool system (lesson 20) spec, plan, and implementation
 ├── website/                      # VitePress website for ESentOS
 ├── images/                       # Source visual assets
 ├── esentos-core/ … esentos-boot/    # Maven multi-module foundation (9 modules)
@@ -61,6 +61,7 @@ The engineering foundation follows the [OryxOS initialization conventions](.agen
 - 9 Maven modules (core / provider / memory / tool / storage / web / cli / channel-cli / boot); `esentos-boot` is the entry point and produces an executable fat JAR
 - CLI channel and session runtime: `esentos` picocli command tree (`init`, `profile`, `provider`, `tool`, `session`, `chat`, ...); `CliChannel` runs the interactive stdin/stdout loop; `SessionManager` derives stable session IDs; `JdbcSessionRepository` persists sessions in the `sessions` table
 - Outbound notifications: a unified outbound notification contract with webhook and email adapters; notification targets are confined to the Profile `notify_channels` configuration, with credentials via environment placeholders only
+- Tool system: unified `OryxTool`/`ToolResult` contract in esentos-core; `ToolRegistry` with exact per-profile `tools` filtering; six built-in file/command/HTTP tools (every execution starts with a `Sandbox` interface call); MCP server integration (stdio, failure isolation); `notify` registered as a unified tool
 - Spring Boot 3.x + JDK 21 virtual threads, default port 8080, `/api/v1` REST prefix
 - Structured logging: colored console for development, JSON with `traceId` for the `prod` profile; `TraceIdFilter` propagates/generates `X-Trace-Id` into MDC and the response header
 - Actuator + Micrometer + Prometheus: `/actuator/health`, `/actuator/prometheus`

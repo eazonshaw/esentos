@@ -4,7 +4,7 @@ ESentOS 是面向企业内部网络的 Agent OS 底座，用于在私有基础�
 
 ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企业场景。默认拒绝公网访问，所有受保护操作都必须绑定企业身份、策略判定、审批记录和可追溯审计事件。
 
-> 当前状态：规格优先 + 工程地基阶段。产品需求、架构设计、交付计划和 spec-kit 工作流已就绪；JDK 21 + Spring Boot 3.x 的 Maven 多模块工程骨架（日志、监控、OpenAPI、开发规范与安全检查门禁）已落地，CLI 渠道与会话运行时也已就绪（`specs/002-cli-session`）：picocli 命令树、交互式 stdin/stdout 渠道、确定性会话 ID 和 JDBC 会话持久化。出站通知模块已落地（`specs/003-notify`）：统一出站通知契约，webhook 与邮箱两档适配器，通知目标收敛到 Profile 的 `notify_channels` 配置。Tool 体系（`specs/004-tool-system`，第 20 节）规格已就绪，实现进行中。五大核心能力仍按规格分节实现中。
+> 当前状态：规格优先 + 工程地基阶段。产品需求、架构设计、交付计划和 spec-kit 工作流已就绪；JDK 21 + Spring Boot 3.x 的 Maven 多模块工程骨架（日志、监控、OpenAPI、开发规范与安全检查门禁）已落地，CLI 渠道与会话运行时也已就绪（`specs/002-cli-session`）：picocli 命令树、交互式 stdin/stdout 渠道、确定性会话 ID 和 JDBC 会话持久化。出站通知模块已落地（`specs/003-notify`）：统一出站通知契约，webhook 与邮箱两档适配器，通知目标收敛到 Profile 的 `notify_channels` 配置。Tool 体系已落地（`specs/004-tool-system`，第 20 节）：统一 `OryxTool` 抽象、`ToolRegistry` 注册与按 Profile 过滤、六个内置工具（文件/命令/HTTP）、外部 MCP server 接入（失联隔离）、`notify` 工具化收尾；白名单校验以 `Sandbox` 接口调用形式接线，实现随第 24 节交付。五大核心能力仍按规格分节实现中。
 
 ## 核心特性
 
@@ -30,7 +30,7 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 ├── specs/001-enterprise-agent-os/ # 需求规格、计划、契约、数据模型和验收指南
 ├── specs/002-cli-session/        # CLI 渠道与会话规格、计划、契约和数据模型
 ├── specs/003-notify/             # 出站通知规格、计划、契约和数据模型
-├── specs/004-tool-system/        # Tool 体系（第 20 节）规格（实现中）
+├── specs/004-tool-system/        # Tool 体系（第 20 节）规格、计划与实现
 ├── website/                      # ESentOS VitePress 官网
 ├── images/                       # 源视觉资源
 ├── esentos-core/ … esentos-boot/    # Maven 多模块工程骨架（9 个模块）
@@ -49,6 +49,7 @@ ESentOS 面向对数据主权、安全治理和离线部署有明确要求的企
 - 9 个 Maven 模块（core / provider / memory / tool / storage / web / cli / channel-cli / boot），`esentos-boot` 为启动模块并产出可执行 fat JAR
 - CLI 渠道与会话运行时：`esentos` picocli 命令树（`init`、`profile`、`provider`、`tool`、`session`、`chat` 等）；`CliChannel` 提供交互式 stdin/stdout 对话循环；`SessionManager` 生成稳定会话 ID；`JdbcSessionRepository` 将会话持久化到 `sessions` 表
 - 出站通知：统一出站通知契约，webhook 与邮箱两档适配器；通知目标收敛到 Profile 的 `notify_channels` 配置，凭证仅走环境变量占位
+- Tool 体系：`OryxTool`/`ToolResult` 统一抽象（esentos-core）；`ToolRegistry` 注册与按 Profile `tools` 精确过滤；内置文件/命令/HTTP 六工具（执行首行过 `Sandbox` 接口调用）；MCP server 接入（stdio，失联只告警）；`notify` 以统一工具注册
 - Spring Boot 3.x + JDK 21 虚拟线程，端口默认 8080，`/api/v1` 统一前缀
 - 结构化日志：开发环境彩色 console，生产（`prod` profile）JSON + traceId；`TraceIdFilter` 负责透传/生成 `X-Trace-Id` 并写入 MDC 与响应头
 - Actuator + Micrometer + Prometheus：`/actuator/health`、`/actuator/prometheus`
