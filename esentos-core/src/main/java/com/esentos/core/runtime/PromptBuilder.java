@@ -1,5 +1,7 @@
 package com.esentos.core.runtime;
 
+import com.esentos.core.memory.MemoryService;
+import com.esentos.core.memory.NoOpMemoryServiceImpl;
 import com.esentos.core.profile.Profile;
 import com.esentos.core.provider.Prompt;
 import com.esentos.core.provider.ToolSchema;
@@ -23,6 +25,7 @@ public class PromptBuilder {
   private final ContextLoader contextLoader;
   private final Supplier<List<ToolSchema>> toolSchemas;
   private final Clock clock;
+  private final MemoryService memoryService;
 
   public PromptBuilder(ContextLoader contextLoader, Supplier<List<ToolSchema>> toolSchemas) {
     this(contextLoader, toolSchemas, Clock.systemDefaultZone());
@@ -30,15 +33,27 @@ public class PromptBuilder {
 
   public PromptBuilder(
       ContextLoader contextLoader, Supplier<List<ToolSchema>> toolSchemas, Clock clock) {
+    this(contextLoader, toolSchemas, clock, NoOpMemoryServiceImpl.INSTANCE);
+  }
+
+  public PromptBuilder(
+      ContextLoader contextLoader,
+      Supplier<List<ToolSchema>> toolSchemas,
+      Clock clock,
+      MemoryService memoryService) {
     this.contextLoader = Objects.requireNonNull(contextLoader, "contextLoader");
     this.toolSchemas = Objects.requireNonNull(toolSchemas, "toolSchemas");
     this.clock = Objects.requireNonNull(clock, "clock");
+    this.memoryService = Objects.requireNonNull(memoryService, "memoryService");
   }
 
   public Prompt build(Session session, Profile profile) {
     List<Prompt.Message> messages = new ArrayList<>();
     messages.add(new Prompt.Message("system", systemPrompt(profile)));
-    messages.add(new Prompt.Message("system", "Long-term memory is not enabled yet."));
+    String memoryContext = memoryService.buildContext(session);
+    if (!memoryContext.isBlank()) {
+      messages.add(new Prompt.Message("system", memoryContext));
+    }
     for (Session.Turn turn : recentTurns(session, maxHistoryTurns(profile))) {
       messages.add(new Prompt.Message(turn.role(), turn.content()));
     }

@@ -3,6 +3,8 @@ package com.esentos.core.runtime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.esentos.core.memory.MemoryScope;
+import com.esentos.core.memory.MemoryService;
 import com.esentos.core.profile.Profile;
 import com.esentos.core.provider.Prompt;
 import com.esentos.core.provider.ToolSchema;
@@ -64,6 +66,33 @@ class PromptBuilderTest {
     assertTrue(prompt.messages().get(0).content().contains("2026-08-13T00:00:00Z"));
   }
 
+  @Test
+  @DisplayName("memory service 内容注入第二段 system 消息")
+  void build_injectsMemoryContextAsSystemMessage() {
+    PromptBuilder builder =
+        new PromptBuilder(
+            new ContextLoader(Path.of(".")),
+            List::of,
+            fixedClock(),
+            new StaticMemoryService("## 核心记忆\n- 用户偏好 Java"));
+
+    Prompt prompt = builder.build(new Session("s-1", "ops-agent"), profile(10, 20));
+
+    assertEquals("system", prompt.messages().get(1).role());
+    assertTrue(prompt.messages().get(1).content().contains("用户偏好 Java"));
+  }
+
+  @Test
+  @DisplayName("旧构造器默认保留未启用长期记忆提示")
+  void build_defaultConstructorUsesNoOpMemoryFallback() {
+    PromptBuilder builder =
+        new PromptBuilder(new ContextLoader(Path.of(".")), List::of, fixedClock());
+
+    Prompt prompt = builder.build(new Session("s-1", "ops-agent"), profile(10, 20));
+
+    assertTrue(prompt.messages().get(1).content().contains("Long-term memory is not enabled yet."));
+  }
+
   private static Clock fixedClock() {
     return Clock.fixed(Instant.parse("2026-08-13T00:00:00Z"), ZoneOffset.UTC);
   }
@@ -82,5 +111,21 @@ class PromptBuilderTest {
         List.of(),
         List.of(),
         new Profile.Settings(maxIterations, maxHistoryTurns));
+  }
+
+  private record StaticMemoryService(String context) implements MemoryService {
+
+    @Override
+    public String buildContext(Session session) {
+      return context;
+    }
+
+    @Override
+    public void remember(String content, MemoryScope scope) {}
+
+    @Override
+    public List<String> recall(String keyword) {
+      return List.of();
+    }
   }
 }
