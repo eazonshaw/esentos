@@ -38,7 +38,7 @@ class OryxToolContractTest {
     tools.addAll(new FileTools(sandbox).all());
     tools.add(new ShellTools(sandbox));
     tools.addAll(new HttpTools(sandbox).all());
-    tools.add(new NotifyTools((target, content) -> {}));
+    tools.add(new NotifyTools((target, content) -> {}, sandbox));
     return tools.stream();
   }
 }

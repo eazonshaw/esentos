@@ -6,10 +6,14 @@ import com.esentos.core.tool.OryxTool;
 import com.esentos.core.tool.ToolResult;
 import com.esentos.tool.notify.NotifyChannelAdapter;
 import com.esentos.tool.notify.NotifyTarget;
+import com.esentos.tool.sandbox.ActionType;
+import com.esentos.tool.sandbox.Sandbox;
+import com.esentos.tool.sandbox.SandboxAction;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Built-in notify capability: resolves the channel from the current profile and delegates to the
@@ -25,11 +29,14 @@ public class NotifyTools implements OryxTool {
   private static final String ERROR_NO_CHANNELS = "notify_channels 未配置";
   private static final String ERROR_UNKNOWN_CHANNEL_PREFIX = "未知通知渠道: ";
   private static final String SUCCESS_MESSAGE = "已推送";
+  private static final String URL_KEY = "url";
 
   private final NotifyChannelAdapter adapter;
+  private final Sandbox sandbox;
 
-  public NotifyTools(NotifyChannelAdapter adapter) {
-    this.adapter = adapter;
+  public NotifyTools(NotifyChannelAdapter adapter, Sandbox sandbox) {
+    this.adapter = Objects.requireNonNull(adapter, "adapter");
+    this.sandbox = Objects.requireNonNull(sandbox, "sandbox");
   }
 
   /**
@@ -56,7 +63,8 @@ public class NotifyTools implements OryxTool {
                 .findFirst()
                 .orElseThrow(
                     () -> new IllegalArgumentException(ERROR_UNKNOWN_CHANNEL_PREFIX + channel));
-    // H4-① 24 节接线：Sandbox.enforce(HTTP_REQUEST / SMTP 白名单, target) —— 白名单不能被"往外推"绕过。
+    sandbox.enforce(
+        new SandboxAction(ActionType.HTTP_REQUEST, String.valueOf(selected.get(URL_KEY))));
     adapter.send(
         new NotifyTarget(String.valueOf(selected.get(CHANNEL_KEY_TYPE)), toStringMap(selected)),
         content);

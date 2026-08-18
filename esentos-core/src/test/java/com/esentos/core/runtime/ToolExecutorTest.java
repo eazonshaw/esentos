@@ -45,6 +45,24 @@ class ToolExecutorTest {
     assertNotNull(audit.records.get(0).errorMessage());
   }
 
+  @Test
+  @DisplayName("Sandbox 拒绝复用工具失败审计路径")
+  void sandboxViolation_recordsFailureAuditWithReason() {
+    RecordingAudit audit = new RecordingAudit();
+    DefaultToolExecutor executor =
+        executor(
+            audit,
+            args -> {
+              throw new RuntimeException("域名不在白名单内: evil.example.com");
+            });
+
+    ToolExecutionResult result = executor.execute("s-1", call());
+
+    assertFalse(result.success());
+    assertFalse(audit.records.get(0).success());
+    assertTrue(audit.records.get(0).errorMessage().contains("域名不在白名单内"));
+  }
+
   private static DefaultToolExecutor executor(
       RecordingAudit audit, java.util.function.Function<String, String> fn) {
     ToolHandler handler =
