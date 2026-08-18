@@ -31,3 +31,12 @@ esentos:
       api-key: ${DEEPSEEK_API_KEY}
     - name: kimi
       api-key: ${KIMI_API_KEY}
+
+file:
+  allowed-paths: []
+
+shell:
+  allowed-commands: []
+
+http:
+  allowed-domains: []
